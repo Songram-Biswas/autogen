@@ -97,7 +97,9 @@ def get_file_name_from_content(code: str, workspace_path: Path) -> Optional[str]
     first_line = code.split("\n")[0]
     # TODO - support other languages
     if first_line.startswith("# filename:"):
-        filename = first_line.split(":")[1].strip()
+        filename = first_line.split(":", 1)[1].strip()
+        if not filename:
+            return None
 
         # Handle relative paths in the filename
         path = Path(filename)
@@ -106,6 +108,8 @@ def get_file_name_from_content(code: str, workspace_path: Path) -> Optional[str]
         path = path.resolve()
         # Throws an error if the file is not in the workspace
         relative = path.relative_to(workspace_path.resolve())
+        if relative == Path("."):
+            return None
         return str(relative)
 
     return None
